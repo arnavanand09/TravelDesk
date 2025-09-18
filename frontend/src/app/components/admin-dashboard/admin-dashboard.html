@@ -1,0 +1,443 @@
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="logo-icon">✈</span>
+        <div>
+          <div class="sidebar-title">Travel Desk</div>
+          <div class="sidebar-subtitle">Admin Panel</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <p class="nav-section-title">NAVIGATION</p>
+        <div class="nav-list">
+          <a class="nav-item" [class.active]="activeSection === 'dashboard'" (click)="setActiveSection('dashboard')">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" [class.active]="activeSection === 'user-management'" (click)="setActiveSection('user-management')">
+            <span class="nav-icon">👥</span>
+            <span>User Management</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Profile at bottom -->
+    <div class="sidebar-profile">
+      <div class="profile-info">
+        <div class="profile-avatar">{{getUserInitials()}}</div>
+        <div class="profile-details">
+          <div class="profile-name">{{getUserName()}}</div>
+          <div class="profile-role">Administrator</div>
+        </div>
+      </div>
+      <button class="signout-btn" (click)="signOut()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-info">
+        <div class="header-title">Admin Dashboard</div>
+        <div class="header-desc">Manage users and system settings</div>
+      </div>
+      <div class="header-profile">
+        <div class="profile-mini-avatar">{{getUserInitials()}}</div>
+        <div class="profile-details">
+          <div class="profile-name">{{getUserName()}}</div>
+          <div class="profile-role">Administrator</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- Dashboard Section -->
+      <section *ngIf="activeSection === 'dashboard'" class="content-section">
+        <!-- Stats Cards -->
+        <div class="stats-container">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-info">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value">{{stats.totalUsers}}</div>
+              </div>
+              <div class="stat-icon blue">👥</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-info">
+                <div class="stat-label">Active Users</div>
+                <div class="stat-value">{{stats.activeUsers}}</div>
+              </div>
+              <div class="stat-icon green">✅</div>
+            </div>
+            <!-- <div class="stat-card">
+              <div class="stat-info">
+                <div class="stat-label">Pending Requests</div>
+                <div class="stat-value">{{stats.pendingRequests}}</div>
+              </div>
+              <div class="stat-icon yellow">⏰</div>
+            </div> -->
+            <div class="stat-card">
+              <div class="stat-info">
+                <div class="stat-label">Departments</div>
+                <div class="stat-value">{{stats.departments}}</div>
+              </div>
+              <div class="stat-icon purple">🏢</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Quick Actions</h2>
+              <p class="section-desc">Common administrative tasks</p>
+            </div>
+          </div>
+          <div class="quick-action-grid">
+            <div class="quick-action-card" (click)="openAddUserModal()">
+              <div class="action-icon">👤</div>
+              <div class="action-title">Add New User</div>
+              <div class="action-desc">Create a new user account</div>
+            </div>
+            <div class="quick-action-card" (click)="setActiveSection('user-management')">
+              <div class="action-icon">📋</div>
+              <div class="action-title">Manage Users</div>
+              <div class="action-desc">View and edit user accounts</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- User Management Section -->
+      <section *ngIf="activeSection === 'user-management'" class="content-section">
+        <div class="user-management">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">User Management</h2>
+              <p class="section-desc">View and manage all system users</p>
+            </div>
+            <button (click)="openAddUserModal()" class="btn-minimal">
+  + Add User
+</button>
+
+
+          </div>
+          
+          <div class="controls-row">
+            <div class="search-box">
+              <input 
+                type="text" 
+                [(ngModel)]="searchTerm" 
+                (input)="onSearchChange()" 
+                placeholder="Search users..."
+                class="search-input">
+              <span class="search-icon">🔍</span>
+            </div>
+            <select [(ngModel)]="selectedRole" (change)="onRoleChange()" class="department-select">
+              <option *ngFor="let role of roles" [value]="role">{{role}}</option>
+            </select>
+          </div>
+          
+          <div class="table-container">
+            <table class="user-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Employee ID</th>
+                  <th>Email</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of paginatedUsers" class="user-row">
+                  <td class="user-name">
+                    <div class="name-cell">
+                      <div class="user-avatar-small">{{getInitials(user.firstName, user.lastName)}}</div>
+                      <div>
+                        <div class="full-name">{{user.firstName}} {{user.lastName}}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="user-id">{{user.id}}</td>
+                  <td class="user-email">{{user.email}}</td>
+                  <td>{{user.department}}</td>
+                  <td>
+                    <span class="role-badge" [ngClass]="getRoleClass(user.role)">
+                      {{user.role}}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="'status-' + user.status.toLowerCase()">
+                      {{user.status}}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button (click)="openEditUserModal(user)" class="btn-action edit" title="Edit User">
+                      ✏️
+                    </button>
+                    <button (click)="deleteUser(user.id)" class="btn-action delete" title="Delete User">
+                      🗑️
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+           <!-- Pagination Controls - Updated to match Manager Page -->
+<div class="pagination-container" *ngIf="totalPages > 1">
+  <div class="pagination-info">
+    Showing {{(currentPage - 1) * itemsPerPage + 1}} to {{Math.min(currentPage * itemsPerPage, filteredUsers.length)}} of {{filteredUsers.length}} users
+  </div>
+  <div class="pagination-controls">
+    <button
+      class="pagination-btn"
+      [disabled]="currentPage === 1"
+      (click)="goToPage(currentPage - 1)">
+      ← Previous
+    </button>
+    <div class="page-numbers">
+      <button
+        *ngFor="let page of getPageNumbers()"
+        class="page-number"
+        [class.active]="page === currentPage"
+        (click)="goToPage(page)">
+        {{page}}
+      </button>
+    </div>
+    <button
+      class="pagination-btn"
+      [disabled]="currentPage === totalPages"
+      (click)="goToPage(currentPage + 1)">
+      Next →
+    </button>
+  </div>
+</div>
+
+
+            <!-- Empty State -->
+            <div *ngIf="paginatedUsers.length === 0 && filteredUsers.length === 0" class="empty-state">
+              <div class="empty-icon">👥</div>
+              <div class="empty-title">No users found</div>
+              <div class="empty-desc">Try adjusting your search criteria</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Enhanced Add/Edit User Modal -->
+<div *ngIf="isModalOpen" class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-content enhanced-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <span class="modal-icon">{{modalMode === 'add' ? '👤' : '✏️'}}</span>
+        {{modalMode === 'add' ? 'Add New User' : 'Edit User'}}
+      </h3>
+      <button class="modal-close" (click)="closeModal()" [disabled]="isSubmitting">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <form class="modal-form">
+        <!-- Basic Information Section -->
+        <div class="form-section">
+          <h4 class="section-title">
+            <span class="section-icon">ℹ️</span>
+            Basic Information
+          </h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="modal-label">First Name *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="currentUser.firstName" 
+                name="firstName" 
+                class="modal-input"
+                placeholder="Enter first name"
+                [disabled]="isSubmitting"
+                required>
+            </div>
+            <div class="form-group">
+              <label class="modal-label">Last Name *</label>
+              <input 
+                type="text" 
+                [(ngModel)]="currentUser.lastName" 
+                name="lastName" 
+                class="modal-input"
+                placeholder="Enter last name"
+                [disabled]="isSubmitting"
+                required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="modal-label">Email Address *</label>
+            <input 
+              type="email" 
+              [(ngModel)]="currentUser.email" 
+              name="email" 
+              class="modal-input"
+              placeholder="user@company.com"
+              [disabled]="isSubmitting"
+              required>
+          </div>
+        </div>
+
+        <!-- Password Section (Only for new users) -->
+        <div *ngIf="modalMode === 'add'" class="form-section password-section">
+          <h4 class="section-title">
+            <span class="section-icon">🔐</span>
+            Generated Password
+          </h4>
+          <div class="password-controls">
+            <div class="password-display">
+              <input 
+                type="text" 
+                [value]="generatedPassword" 
+                class="password-input"
+                readonly>
+              <div class="password-actions">
+                <button 
+                  type="button" 
+                  (click)="regeneratePassword()" 
+                  class="btn-icon regenerate" 
+                  title="Generate new password"
+                  [disabled]="isSubmitting">
+                  🔄
+                </button>
+                <button 
+                  type="button" 
+                  (click)="copyPasswordToClipboard()" 
+                  class="btn-icon copy" 
+                  title="Copy password"
+                  [disabled]="isSubmitting">
+                  📋
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="password-warning">
+            <div class="warning-header">
+              <span class="warning-icon">⚠️</span>
+              <strong>Important Security Notice</strong>
+            </div>
+            <p>Save this password securely! You won't be able to retrieve it later. Share it with the user through a secure channel.</p>
+          </div>
+        </div>
+
+        <!-- Work Information Section -->
+        <div class="form-section">
+          <h4 class="section-title">
+            <span class="section-icon">💼</span>
+            Work Information
+          </h4>
+          <div class="form-grid">
+            <div class="form-group" *ngIf="currentUser.role !== 'Admin'">
+              <label class="modal-label">Department *</label>
+              <select 
+                [(ngModel)]="currentUser.department" 
+                name="department" 
+                class="modal-select" 
+                [disabled]="isSubmitting"
+                (change)="onDepartmentChange()"
+                required>
+                <option value="">Select department</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales">Sales</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="modal-label">Role *</label>
+              <select 
+                [(ngModel)]="currentUser.role" 
+                name="role" 
+                class="modal-select" 
+                [disabled]="isSubmitting"
+                (change)="onRoleChange()"
+                required>
+                <option value="Employee">Employee</option>
+                <option value="Manager">Manager</option>
+                <option value="Travel Admin">Travel Admin</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group" *ngIf="currentUser.role !== 'Admin' && currentUser.role !== 'Manager' && currentUser.role !== 'Travel Admin'">
+            <label class="modal-label">Manager (Optional)</label>
+            <select 
+              [(ngModel)]="currentUser.manager" 
+              name="manager" 
+              class="modal-select"
+              [disabled]="isSubmitting">
+              <option value="">Select manager</option>
+              <option *ngFor="let manager of filteredManagers$ | async" [value]="manager.firstName + ' ' + manager.lastName">{{manager.firstName}} {{manager.lastName}}</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="modal-label">Status</label>
+            <select 
+              [(ngModel)]="currentUser.status" 
+              name="status" 
+              class="modal-select"
+              [disabled]="isSubmitting">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+  <button 
+    type="button" 
+    (click)="closeModal()" 
+    class="btn-cancel" 
+    [disabled]="isSubmitting">
+    Cancel
+  </button>
+  <button 
+    type="button" 
+    (click)="saveUser()" 
+    class="btn-submit" 
+    [disabled]="isSubmitting">
+    <span *ngIf="!isSubmitting" class="btn-content">
+      {{modalMode === 'add' ? 'Create User' : 'Save Changes'}}
+    </span>
+    <span *ngIf="isSubmitting" class="btn-loading">
+      <span class="spinner">⏳</span>
+      {{modalMode === 'add' ? 'Creating...' : 'Saving...'}}
+    </span>
+  </button>
+</div>
+
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div *ngIf="isSubmitting" class="loading-overlay">
+  <div class="loading-spinner">
+    <div class="spinner-icon">⏳</div>
+    <div class="loading-text">{{modalMode === 'add' ? 'Creating user...' : 'Updating user...'}}</div>
+  </div>
+</div>

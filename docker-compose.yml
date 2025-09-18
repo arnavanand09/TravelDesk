@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "Password@123" # IMPORTANT: Change this to a strong password
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - traveldesk-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "7072:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=db;Database=TravelDeskDbtesting;User Id=sa;Password=Password@123;TrustServerCertificate=True; # Update with your actual database name and password
+
+    depends_on:
+      - db
+    networks:
+      - traveldesk-network
+    dns: 8.8.8.8
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - traveldesk-network
+
+networks:
+  traveldesk-network:
+    driver: bridge
+
+volumes:
+  mssql_data:

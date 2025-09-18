@@ -1,0 +1,534 @@
+<div class="employee-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="logo-icon">✈</span>
+        <div>
+          <div class="sidebar-title">Travel Desk</div>
+          <div class="sidebar-subtitle">Employee Portal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <p class="nav-section-title">NAVIGATION</p>
+        <div class="nav-list">
+          <a
+            class="nav-item"
+            [class.active]="activeSection === 'dashboard'"
+            (click)="setActiveSection('dashboard')"
+          >
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+          </a>
+          <a
+            class="nav-item"
+            [class.active]="activeSection === 'history'"
+            (click)="setActiveSection('history')"
+          >
+            <span class="nav-icon">📋</span>
+            <span>History Details</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Profile at bottom -->
+    <div class="sidebar-profile">
+      <div class="profile-info">
+        <div class="profile-avatar">AA</div>
+        <div class="profile-details">
+          <div class="profile-name">{{ employee.name }}</div>
+          <div class="profile-role">Employee</div>
+        </div>
+      </div>
+      <button class="signout-btn" (click)="signOut()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-info">
+        <div class="header-title">Employee Dashboard</div>
+        <div class="header-desc">Manage your travel requests</div>
+      </div>
+      <div class="header-profile">
+        <div class="profile-mini-avatar">AA</div>
+        <div class="profile-details">
+          <div class="profile-name">{{ employee.name }}</div>
+          <div class="profile-role">Employee</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- New Travel Request Section -->
+      <section *ngIf="activeSection === 'dashboard'" class="content-section">
+        <div class="form-container">
+          <div class="form-header">
+            <h2 class="form-title">Create New Travel Request</h2>
+            <p class="form-subtitle">Submit a new travel request for approval</p>
+          </div>
+
+          <form class="travel-form" (ngSubmit)="submitRequest()" #travelForm="ngForm">
+            <!-- Basic Information -->
+            <div class="form-section">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Employee ID</label>
+                  <input type="text" [value]="employee.id" readonly class="form-input readonly" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Employee Name</label>
+                  <input type="text" [value]="employee.name" readonly class="form-input readonly" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Project Name *</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="newRequest.projectName"
+                    name="projectName"
+                    placeholder="Enter project name"
+                    class="form-input"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department Name</label>
+                  <input
+                    type="text"
+                    [value]="employee.department"
+                    readonly
+                    class="form-input readonly"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Reason for Travelling *</label>
+                <textarea
+                  [(ngModel)]="newRequest.reason"
+                  name="reason"
+                  placeholder="Enter reason for travel"
+                  class="form-textarea"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Type of Booking *</label>
+                <select
+                  [(ngModel)]="newRequest.bookingType"
+                  name="bookingType"
+                  (change)="onBookingTypeChange()"
+                  class="form-select"
+                  required
+                >
+                  <option value="">Select booking type</option>
+                  <option value="air">Air ticket only</option>
+                  <option value="hotel">Hotel only</option>
+                  <option value="both">Air Ticket + Hotel Both</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Flight Details Section -->
+            <div *ngIf="showFlightFields" class="form-section">
+              <h3 class="section-title">Flight Details</h3>
+              <div class="form-group">
+                <label class="form-label">Flight Type *</label>
+                <select
+                  [(ngModel)]="newRequest.flightType"
+                  name="flightType"
+                  class="form-select"
+                  required
+                >
+                  <option value="">Select flight type</option>
+                  <option value="domestic">Domestic</option>
+                  <option value="international">International</option>
+                </select>
+              </div>
+
+              <!-- Domestic Flight Fields -->
+              <div *ngIf="newRequest.flightType === 'domestic'" class="domestic-fields">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Aadhar Card Number *</label>
+                    <input
+                      type="text"
+                      [(ngModel)]="newRequest.aadharCard"
+                      name="aadharCard"
+                      placeholder="Enter Aadhar number"
+                      class="form-input"
+                      required
+                      pattern="[0-9]{12}"
+                      #aadharCard="ngModel"
+                    />
+                    <div *ngIf="aadharCard.invalid && (aadharCard.dirty || aadharCard.touched)" class="error-message">
+                      <small *ngIf="aadharCard.errors?.['required']">Aadhar card is required.</small>
+                      <small *ngIf="aadharCard.errors?.['pattern']">Aadhar card must be 12 digits.</small>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Travel Date *</label>
+                    <input
+                      type="date"
+                      [(ngModel)]="newRequest.flightDate"
+                      name="flightDate"
+                      class="form-input"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- International Flight Fields -->
+              <div *ngIf="newRequest.flightType === 'international'" class="international-fields">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Passport Number *</label>
+                    <input
+                      type="text"
+                      [(ngModel)]="newRequest.passportNumber"
+                      name="passportNumber"
+                      placeholder="Enter passport number"
+                      class="form-input"
+                      required
+                      pattern="^(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]{8}$"
+                      #passportNumber="ngModel"
+                    />
+                    <div *ngIf="passportNumber.invalid && (passportNumber.dirty || passportNumber.touched)" class="error-message">
+                      <small *ngIf="passportNumber.errors?.['required']">Passport number is required.</small>
+                      <small *ngIf="passportNumber.errors?.['pattern']">Passport number must be 8 characters long.</small>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Travel Date *</label>
+                    <input
+                      type="date"
+                      [(ngModel)]="newRequest.flightDate"
+                      name="intFlightDate"
+                      class="form-input"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Upload Passport File</label>
+                    <input
+                      type="file"
+                      (change)="onFilesSelected($event)"
+                      accept=".pdf,.jpg,.png"
+                      class="form-input"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Upload Visa File</label>
+                    <input
+                      type="file"
+                      (change)="onFilesSelected($event)"
+                      accept=".pdf,.jpg,.png"
+                      class="form-input"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Aadhar Card Number *</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="newRequest.aadharCard"
+                    name="intAadharCard"
+                    placeholder="Enter Aadhar number"
+                    class="form-input"
+                    required
+                    pattern="[0-9]{12}"
+                    #intAadharCard="ngModel"
+                  />
+                  <div *ngIf="intAadharCard.invalid && (intAadharCard.dirty || intAadharCard.touched)" class="error-message">
+                    <small *ngIf="intAadharCard.errors?.['required']">Aadhar card is required.</small>
+                    <small *ngIf="intAadharCard.errors?.['pattern']">Aadhar card must be 12 digits.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+<!-- Hotel Details Section -->
+<div *ngIf="showHotelFields" class="form-section">
+  <h3 class="section-title">Hotel Details</h3>
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">Check-in Date *</label>
+      <input 
+        type="date" 
+        [(ngModel)]="newRequest.checkinDate" 
+        name="checkinDate" 
+        class="form-input"
+        [min]="today"
+        required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Days of Stay *</label>
+      <input 
+        type="number" 
+        [(ngModel)]="newRequest.daysOfStay" 
+        name="daysOfStay" 
+        min="1" 
+        placeholder="Enter number of days"
+        class="form-input"
+        required>
+    </div>
+  </div>
+  
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">Meal Required *</label>
+      <select 
+        [(ngModel)]="mealRequiredString" 
+        name="mealRequiredSelect" 
+        class="form-select" 
+        (change)="onMealRequiredChange()"
+        required>
+        <option value="">Select option</option>
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+      </select>
+    </div>
+    <!-- FIXED: Now checks the actual boolean value -->
+    <div class="form-group" *ngIf="newRequest.mealRequired === true">
+      <label class="form-label">Meal Preference *</label>
+      <select [(ngModel)]="newRequest.mealPreference" name="mealPreference" class="form-select" required>
+        <option value="">Select preference</option>
+        <option value="Vegetarian">Vegetarian</option>
+        <option value="Non-Vegetarian">Non-Vegetarian</option>
+        <option value="Vegan">Vegan</option>
+        <option value="No Preference">No Preference</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+
+
+            <!-- Upload Documents Section -->
+            <div class="form-section">
+              <h3 class="section-title">Upload Documents</h3>
+              <div class="upload-area" (click)="triggerFileInput()">
+                <div class="upload-content">
+                  <div class="upload-icon">📁</div>
+                  <p class="upload-text">Drag and drop files here or click to browse</p>
+                  <input
+                    #fileInput
+                    type="file"
+                    style="display: none"
+                    multiple
+                    (change)="onFilesSelected($event)"
+                  />
+                  <button type="button" class="btn-upload">+ Add Documents</button>
+                </div>
+              </div>
+
+              <!-- File List -->
+              <div *ngIf="uploadedFiles.length > 0" class="file-list">
+                <div *ngFor="let file of uploadedFiles; let i = index" class="file-item">
+                  <span class="file-name">{{ file.name }}</span>
+                  <button type="button" (click)="removeFile(i)" class="btn-remove">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button type="button" (click)="resetForm()" class="btn-cancel">Cancel</button>
+              <button type="button" (click)="submitRequest()" class="btn-submit" [disabled]="isSubmitting">
+                <ng-container *ngIf="!isSubmitting">Submit Request</ng-container>
+                <ng-container *ngIf="isSubmitting">Processing...</ng-container>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- History Details Section -->
+      <section *ngIf="activeSection === 'history'" class="content-section">
+        <div class="history-container">
+          <div class="history-header">
+            <h2 class="form-title">Travel Request History</h2>
+            <p class="form-subtitle">View all your past travel requests and their status</p>
+          </div>
+
+          <div class="table-container">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Project Name</th>
+                  <th>Booking Type</th>
+                  <th>Date Submitted</th>
+                  <th>Status</th>
+                  <th>Comments</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let req of pagedHistory">
+                  <td class="request-id">{{ req.id }}</td>
+                  <td>{{ req.projectName }}</td>
+                  <!-- Fixed property name -->
+                  <td>{{ req.bookingType }}</td>
+                  <td>{{ formatDate(req.createdAt) }}</td>
+                  <!-- Fixed property name -->
+                  <td>
+                    <span class="badge" [ngClass]="'badge-' + req.status.toLowerCase()">
+                      {{ req.status }}
+                    </span>
+                  </td>
+                  <td>{{ req.comments }}</td>
+                  <td class="actions-cell">
+                    <div class="action-buttons">
+                      <button
+                        *ngIf="req.status === 'Pending' || req.status === 'ReturnedToEmployee'"
+                        (click)="editRequest(req.id)"
+                        class="btn-action edit"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        *ngIf="req.status === 'Pending'"
+                        (click)="cancelRequest(req.id)"
+                        class="btn-action cancel"
+                      >
+                        Cancel
+                      </button>
+                      <button (click)="viewRequest(req.id)" class="btn-action view">
+                        View Details
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-container" *ngIf="totalPages > 1">
+              <div class="pagination-info">
+                Showing {{(currentPage - 1) * itemsPerPage + 1}} to {{Math.min(currentPage * itemsPerPage, history.length)}} of {{history.length}} requests
+              </div>
+              <div class="pagination-controls">
+                <button
+                  class="pagination-btn"
+                  [disabled]="currentPage === 1"
+                  (click)="goToPage(currentPage - 1)">
+                  ← Previous
+                </button>
+                <div class="page-numbers">
+                  <button
+                    *ngFor="let page of getPageNumbers()"
+                    class="page-number"
+                    [class.active]="page === currentPage"
+                    (click)="goToPage(page)">
+                    {{page}}
+                  </button>
+                </div>
+                <button
+                  class="pagination-btn"
+                  [disabled]="currentPage === totalPages"
+                  (click)="goToPage(currentPage + 1)">
+                  Next →
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="pagedHistory.length === 0" class="empty-state">
+              <div class="empty-icon">📋</div>
+              <div class="empty-title">No travel requests found</div>
+              <div class="empty-desc">Create your first travel request to get started</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Request Details Modal -->
+<div *ngIf="isDetailsModalOpen" class="modal-backdrop" (click)="closeDetailsModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Travel Request Details #{{selectedRequestDetails?.id}}</h3>
+      <button class="modal-close" (click)="closeDetailsModal()">&times;</button>
+    </div>
+    <div class="modal-body" *ngIf="selectedRequestDetails">
+      <div class="detail-item">
+        <strong>Project Name:</strong> {{selectedRequestDetails.projectName}}
+      </div>
+      <div class="detail-item">
+        <strong>Reason:</strong> {{selectedRequestDetails.reason}}
+      </div>
+      <div class="detail-item">
+        <strong>Booking Type:</strong> {{selectedRequestDetails.bookingType}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.flightType">
+        <strong>Flight Type:</strong> {{selectedRequestDetails.flightType}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.flightDate">
+        <strong>Flight Date:</strong> {{formatDate(selectedRequestDetails.flightDate)}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.checkinDate">
+        <strong>Check-in Date:</strong> {{formatDate(selectedRequestDetails.checkinDate)}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.daysOfStay">
+        <strong>Days of Stay:</strong> {{selectedRequestDetails.daysOfStay}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.mealRequired !== undefined">
+        <strong>Meal Required:</strong> {{selectedRequestDetails.mealRequired ? 'Yes' : 'No'}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.mealPreference">
+        <strong>Meal Preference:</strong> {{selectedRequestDetails.mealPreference}}
+      </div>
+      <div class="detail-item">
+        <strong>Status:</strong> {{selectedRequestDetails.status}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.comments">
+        <strong>Employee Comments:</strong> {{selectedRequestDetails.comments}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.managerComments">
+        <strong>Manager Comments:</strong> {{selectedRequestDetails.managerComments}}
+      </div>
+      <div class="detail-item" *ngIf="selectedRequestDetails.travelAdminComments">
+        <strong>Travel Admin Comments:</strong> {{selectedRequestDetails.travelAdminComments}}
+      </div>
+      <div class="detail-item">
+        <strong>Submitted On:</strong> {{formatDate(selectedRequestDetails.createdAt)}}
+      </div>
+      <!-- Documents Section -->
+      <div class="detail-section" *ngIf="selectedRequestDetails.documents && selectedRequestDetails.documents.length > 0">
+        <h4>Uploaded Documents</h4>
+        <ul>
+          <li *ngFor="let doc of selectedRequestDetails.documents">
+            {{doc.fileName}} ({{doc.fileSize / 1024 | number:'1.0-0'}} KB)
+          </li>
+        </ul>
+      </div>
+      <div class="detail-section" *ngIf="selectedRequestDetails.bookingDocuments && selectedRequestDetails.bookingDocuments.length > 0">
+        <h4>Booking Documents</h4>
+        <ul>
+          <li *ngFor="let doc of selectedRequestDetails.bookingDocuments">
+            {{doc.fileName}} ({{doc.fileSize / 1024 | number:'1.0-0'}} KB) - {{doc.documentType}}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeDetailsModal()">Close</button>
+    </div>
+  </div>
+</div>

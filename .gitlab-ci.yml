@@ -1,0 +1,62 @@
+stages:
+  - build
+  - test
+
+# --- Backend Jobs ---
+
+build-backend:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - cd backend
+    - dotnet restore --packages .nuget/packages
+    - dotnet build --configuration Release --no-restore
+  artifacts:
+    paths:
+      - backend/bin/Release/net8.0/
+    expire_in: 1 hour
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-backend"
+    paths:
+      - backend/.nuget/packages
+      - backend/obj/
+
+test-backend:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - cd backend
+    - dotnet test TravelDeskTest/TravelDeskTest.csproj --no-build --configuration Release
+  dependencies:
+    - build-backend
+
+# --- Frontend Jobs ---
+
+build-frontend:
+  stage: build
+  image: node:20-bullseye
+  script:
+    - cd frontend
+    - npm install
+    - npm run build -- --configuration production
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 hour
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-frontend"
+    paths:
+      - frontend/node_modules/
+
+test-frontend:
+  stage: test
+  image: node:20-bullseye
+  before_script:
+    # Install dependencies needed for Chrome Headless, which is used by Karma for testing.
+    - apt-get update && apt-get install -yq libnss3 libgdk-pixbuf2.0-0 libgtk-3-0 libxss1 libasound2 chromium
+    - export CHROME_BIN=chromium
+  script:
+    - cd frontend
+    - npm install
+    - npm run test -- --watch=false
+  dependencies: [] # Using an empty dependency list and running `npm install` again ensures job isolation.
