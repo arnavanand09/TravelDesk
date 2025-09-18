@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TravelDeskTest")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4a916af1be9e0794209f2afcaca3ae45c87fecc2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a121570cca844da4fcbbf5beabb72df810252da6")]
 [assembly: System.Reflection.AssemblyProductAttribute("TravelDeskTest")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TravelDeskTest")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
